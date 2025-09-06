@@ -1,3 +1,11 @@
+using Microsoft.EntityFrameworkCore;
+using MVC_Project.BLL.Service.Departments;
+using MVC_Project.DAL;
+using MVC_Project.DAL.Interfaces;
+using MVC_Project.DAL.Persistence.Data;
+using MVC_Project.DAL.Persistence.UnitOfWork;
+using MVC_Project.PL.Extentions;
+
 namespace MVC_Project.PL
 {
     public class Program
@@ -10,10 +18,21 @@ namespace MVC_Project.PL
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            builder.Services.AddPersistenceServices(builder.Configuration);
+            builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+
             #endregion
             var app = builder.Build();
 
+            #region Initialize Database
+
+            app.InitializeDatabase(); // Initialize and seed the database
+
+            #endregion
+
+
             #region Configure 
+
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
@@ -31,7 +50,7 @@ namespace MVC_Project.PL
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
-                .WithStaticAssets(); 
+                .WithStaticAssets();
             #endregion
 
             app.Run();
